@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nebula Hosting — Hosting de Minecraft desde 2 GB</title>
+<meta name="description" content="Hosting de Minecraft desde 2 GB. 1.2 USD por GB.">
+<style>
+:root {
+  --bg: #07070f; --panel: rgba(255,255,255,.045); --line: rgba(255,255,255,.09);
+  --text: #eef0ff; --muted: #9fa2c6;
+  --a: #8b6cff; --b: #38d6ff; --c: #ff6fd0; --ok: #5fe3a1; --bad: #ff7b7b;
+  --r: 24px; --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--font); overflow-x: hidden; }
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--b); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+#space { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+main, .foot { position: relative; z-index: 1; }
+.wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
+.muted { color: var(--muted); }
+section[id] { scroll-margin-top: 80px; }
+
+/* Barra */
+.nav { position: fixed; top: 0; left: 0; right: 0; z-index: 10; transition: background .3s, backdrop-filter .3s; }
+.nav.scrolled { background: rgba(7,7,15,.72); backdrop-filter: blur(14px); }
+.nav-in { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 68px; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; letter-spacing: -.01em; }
+.orb {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #fff, var(--b) 30%, var(--a) 68%, var(--c));
+  box-shadow: 0 0 18px rgba(139,108,255,.7); animation: pulse 3s ease-in-out infinite;
+}
+@keyframes pulse { 50% { box-shadow: 0 0 30px rgba(56,214,255,.8); transform: scale(1.08); } }
+.links { display: flex; gap: 28px; }
+.links a { color: var(--muted); text-decoration: none; transition: color .2s; }
+.links a:hover { color: var(--text); }
+
+/* Botones */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; height: 50px; padding: 0 28px;
+  border: 0; border-radius: 99px; font: 600 15px var(--font); color: var(--text); text-decoration: none; cursor: pointer;
+  transition: transform .15s, filter .15s;
+}
+.btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+.btn.primary { background: linear-gradient(90deg, var(--b), var(--a)); color: #07071a; }
+.btn.ghost { background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+.btn.sm { height: 40px; padding: 0 20px; }
+
+/* Portada */
+.hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; min-height: 100vh; padding: 110px 0 60px; }
+.tag { display: inline-block; padding: 6px 16px; margin-bottom: 22px; border-radius: 99px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; color: var(--muted); }
+h1 { font-size: clamp(40px, 6vw, 72px); line-height: 1.06; letter-spacing: -.025em; }
+.line { display: block; overflow: hidden; padding-bottom: .12em; }
+.line > span { display: inline-block; }
+.grad { background: linear-gradient(90deg, var(--b), var(--a), var(--c), var(--b)); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shift 7s linear infinite; }
+@keyframes shift { to { background-position: 250% 0; } }
+.lead { max-width: 520px; margin: 22px 0 30px; font-size: 18px; color: var(--muted); }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; }
+
+.hero-vis { position: relative; display: grid; place-items: center; min-height: 420px; }
+.orbit { position: absolute; border-radius: 50%; border: 1px solid var(--line); animation: rot 26s linear infinite; }
+.orbit::after { content: ""; position: absolute; top: -5px; left: 50%; width: 10px; height: 10px; border-radius: 50%; background: var(--b); box-shadow: 0 0 14px var(--b); }
+.o1 { width: 300px; height: 300px; }
+.o2 { width: 400px; height: 400px; animation-duration: 38s; animation-direction: reverse; }
+.o2::after { background: var(--c); box-shadow: 0 0 14px var(--c); }
+.o3 { width: 500px; height: 500px; animation-duration: 54s; }
+.o3::after { background: var(--a); box-shadow: 0 0 14px var(--a); }
+@keyframes rot { to { transform: rotate(360deg); } }
+.panel-card {
+  position: relative; width: min(340px, 100%); padding: 22px; border-radius: 22px;
+  background: rgba(16,16,34,.72); backdrop-filter: blur(12px); box-shadow: inset 0 0 0 1px var(--line), 0 30px 80px rgba(80,60,200,.25);
+  animation: float 5s ease-in-out infinite;
+}
+@keyframes float { 50% { transform: translateY(-12px); } }
+.pc-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.pc-head em { margin-left: auto; font-style: normal; font-size: 13px; color: var(--ok); }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px rgba(95,227,161,.2); }
+.meter { display: grid; grid-template-columns: 74px 1fr auto; gap: 12px; align-items: center; margin-top: 14px; font-size: 13px; color: var(--muted); }
+.meter b { color: var(--text); font-weight: 600; min-width: 64px; text-align: right; }
+.bar { height: 7px; border-radius: 9px; background: rgba(255,255,255,.1); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; border-radius: 9px; background: linear-gradient(90deg, var(--b), var(--a)); transition: width .9s ease; }
+
+/* Secciones */
+.sec { padding: 90px 0; }
+.sec-head { max-width: 620px; margin: 0 auto 48px; text-align: center; }
+h2 { font-size: clamp(28px, 4vw, 42px); line-height: 1.15; letter-spacing: -.02em; margin-bottom: 10px; }
+.card, .plan, .builder, .contact, details {
+  background: var(--panel); border-radius: var(--r); box-shadow: inset 0 0 0 1px var(--line); backdrop-filter: blur(8px);
+}
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.card { padding: 26px; }
+.card h3 { margin: 16px 0 6px; font-size: 18px; }
+.card p { color: var(--muted); font-size: 15px; }
+.ico { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(135deg, rgba(56,214,255,.2), rgba(139,108,255,.25)); color: var(--b); }
+.ico svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+
+/* Planes */
+.plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.plan { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 30px 24px 24px; }
+.plan h3 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+.gbtag { font-size: 14px; font-weight: 600; color: var(--b); margin-top: -6px; }
+.price { font-size: 46px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
+.price small, .b-out small { font-size: 15px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+.per { font-size: 14px; color: var(--muted); }
+.plan ul { display: grid; gap: 9px; margin: 10px 0 20px; padding: 0; list-style: none; font-size: 14px; color: var(--muted); }
+.plan li { position: relative; padding-left: 22px; }
+.plan li::before { content: ""; position: absolute; left: 0; top: .5em; width: 9px; height: 9px; border-radius: 50%; background: linear-gradient(135deg, var(--b), var(--a)); }
+.plan .btn { margin-top: auto; }
+.plan.hot { background: linear-gradient(180deg, rgba(139,108,255,.2), var(--panel)); box-shadow: inset 0 0 0 1px rgba(139,108,255,.6), 0 0 70px rgba(139,108,255,.18); }
+.badge { position: absolute; top: -12px; right: 22px; padding: 3px 14px; border-radius: 99px; background: linear-gradient(90deg, var(--b), var(--a)); color: #07071a; font-size: 12px; font-weight: 700; }
+
+/* Calculadora y contacto */
+.builder, .contact { display: grid; grid-template-columns: 1fr 1.2fr; gap: 36px; align-items: center; padding: 38px; }
+.b-ctl { display: grid; gap: 18px; }
+.contact-cta { display: grid; gap: 14px; justify-items: start; }
+.contact-cta .muted { text-decoration: none; }
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 8px; border-radius: 9px; background: rgba(255,255,255,.14); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(135deg, var(--b), var(--a)); box-shadow: 0 0 0 7px rgba(139,108,255,.25); cursor: grab; }
+input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: linear-gradient(135deg, var(--b), var(--a)); box-shadow: 0 0 0 7px rgba(139,108,255,.25); cursor: grab; }
+.b-out { display: flex; justify-content: space-between; align-items: baseline; }
+.b-gb, .b-price { font-size: 44px; font-weight: 700; letter-spacing: -.02em; }
+.field { display: grid; gap: 6px; }
+.field span { font-size: 14px; color: var(--muted); }
+.field input { height: 50px; padding: 0 20px; border: 0; border-radius: 99px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px var(--line); color: var(--text); font: inherit; }
+.field input:focus { box-shadow: inset 0 0 0 2px var(--b); outline: 0; }
+.total { color: var(--muted); }
+.total strong { color: var(--text); font-size: 20px; }
+.form-msg { min-height: 20px; font-size: 14px; color: var(--ok); }
+.form-msg.err { color: var(--bad); }
+
+/* Preguntas */
+.faq { max-width: 760px; }
+details { margin-bottom: 12px; padding: 20px 24px; }
+summary { display: flex; justify-content: space-between; gap: 16px; font-weight: 600; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; color: var(--b); font-size: 22px; line-height: 1; transition: transform .25s; }
+details[open] summary::after { transform: rotate(45deg); }
+details p { margin-top: 12px; color: var(--muted); }
+
+.foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 36px 0 48px; font-size: 14px; }
+
+/* Revelado al hacer scroll */
+.js .rv { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
+.js .rv.in { opacity: 1; transform: none; }
+.js .plan.in:hover, .js .card.in:hover { transform: translateY(-6px); transition: transform .25s, opacity .7s; }
+
+@media (max-width: 980px) {
+  .hero { grid-template-columns: 1fr; min-height: auto; padding-top: 120px; }
+  .hero-vis { min-height: 340px; }
+  .o3 { display: none; }
+  .grid4, .plans { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .links { display: none; }
+  .grid4, .plans, .builder, .contact { grid-template-columns: 1fr; }
+  .builder, .contact { padding: 26px; }
+  .o2 { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .js .rv { opacity: 1; transform: none; }
+}
+
+</style>
+</head>
+<body>
+<canvas id="space" aria-hidden="true"></canvas>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#top"><span class="orb"></span>Nebula Hosting</a>
+    <nav class="links" aria-label="Principal">
+      <a href="#features">Características</a>
+      <a href="#planes">Planes</a>
+      <a href="#faq">Preguntas</a>
+    </nav>
+    <a class="btn primary sm" data-discord>Contratar</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <p class="tag rv">Desde 2 GB · 1.2 USD por GB</p>
+      <h1 id="hl">
+        <span class="line"><span>Hosting de Minecraft</span></span>
+        <span class="line"><span class="grad">hecho para despegar.</span></span>
+      </h1>
+      <p class="lead rv">Servidores rápidos y estables, listos en minutos. Paga solo por la RAM que necesitas y crece cuando tu comunidad crezca.</p>
+      <div class="cta rv">
+        <a class="btn primary" href="#planes">Ver planes</a>
+        <a class="btn ghost" data-discord>Hablar con nosotros</a>
+      </div>
+    </div>
+
+    <div class="hero-vis" aria-hidden="true">
+      <span class="orbit o1"></span><span class="orbit o2"></span><span class="orbit o3"></span>
+      <div class="panel-card">
+        <div class="pc-head"><span class="dot"></span><strong>survival.nebula.host</strong><em>En línea</em></div>
+        <div class="meter"><span>RAM</span><div class="bar"><i id="mRam"></i></div><b id="mRamT"></b></div>
+        <div class="meter"><span>CPU</span><div class="bar"><i id="mCpu"></i></div><b id="mCpuT"></b></div>
+        <div class="meter"><span>Jugadores</span><div class="bar"><i id="mPl"></i></div><b id="mPlT"></b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="features">
+    <div class="sec-head rv">
+      <h2>Todo lo que tu servidor necesita</h2>
+      <p class="muted">Incluido en todos los planes, sin extras escondidos.</p>
+    </div>
+    <div class="grid4">
+      <article class="card rv" data-d="0">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg></span>
+        <h3>Protección DDoS</h3><p>Mitigación incluida para que tu servidor siga en pie.</p>
+      </article>
+      <article class="card rv" data-d="80">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg></span>
+        <h3>Almacenamiento NVMe</h3><p>Mundos que cargan rápido y se guardan sin lag.</p>
+      </article>
+      <article class="card rv" data-d="160">
+        <span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span>
+        <h3>Panel fácil</h3><p>Inicia, reinicia, instala mods y gestiona archivos desde el navegador.</p>
+      </article>
+      <article class="card rv" data-d="240">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M5 5h14v10H10l-5 4z"/></svg></span>
+        <h3>Soporte en español</h3><p>Te ayudamos por Discord cuando lo necesites.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="planes">
+    <div class="sec-head rv">
+      <h2>Planes</h2>
+      <p class="muted">Desde 2 GB y de 2 en 2. Cada GB cuesta <strong id="ppg">1.2</strong> USD al mes.</p>
+    </div>
+    <div class="plans" id="plans"></div>
+  </section>
+
+  <section class="wrap sec" id="builder">
+    <div class="builder rv">
+      <div>
+        <h2>Arma tu plan</h2>
+        <p class="muted">Elige los GB que necesitas, de 2 en 2 hasta 18. El precio se calcula solo.</p>
+      </div>
+      <div class="b-ctl">
+        <label class="sr" for="gbRange">GB de RAM</label>
+        <input type="range" id="gbRange" min="2" max="18" step="2" value="6">
+        <div class="b-out">
+          <div class="b-gb"><span id="bGb">6</span><small> GB</small></div>
+          <div class="b-price"><span id="bPrice">$7.20</span><small>/mes</small></div>
+        </div>
+        <a class="btn primary" id="bBuy" data-discord>Contratar este plan</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap sec faq" id="faq">
+    <div class="sec-head rv"><h2>Preguntas frecuentes</h2></div>
+    <details class="rv"><summary>¿Cuánto cuesta?</summary><p>Cada GB de RAM cuesta 1.2 USD al mes. El plan mínimo es de 2 GB.</p></details>
+    <details class="rv"><summary>¿Puedo subir de plan después?</summary><p>Sí, puedes ampliar la RAM cuando tu comunidad lo necesite.</p></details>
+    <details class="rv"><summary>¿Qué versiones de Minecraft puedo usar?</summary><p>Vanilla, Paper, Fabric, Forge y más, instaladas desde el panel.</p></details>
+    <details class="rv"><summary>¿Cómo pago?</summary><p>Escríbenos por Discord y te indicamos los métodos de pago disponibles.</p></details>
+  </section>
+
+  <section class="wrap sec" id="contacto">
+    <div class="contact rv">
+      <div>
+        <h2>Empieza hoy</h2>
+        <p class="muted">Escríbenos en nuestro Discord y activamos tu servidor.</p>
+      </div>
+      <div class="contact-cta">
+        <a class="btn primary" data-discord>Unirme al Discord</a>
+        <a class="muted" data-discord>discord.gg/nebulahosting</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot wrap">
+  <span>&copy; 2026 Nebula Hosting</span>
+  <a class="muted" data-discord>discord.gg/nebulahosting</a>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  /* ---------- Precios: edita aquí ---------- */
+  const PRICE_PER_GB = 1.2;   // USD por GB al mes
+  const MIN_GB = 2;
+  const DISCORD = 'https://discord.gg/nebulahosting';
+  const PLANS = [
+    { gb: 2,  name: 'Asteroide', players: '10–15' },
+    { gb: 4,  name: 'Cometa',    players: '25–40', tag: 'Popular' },
+    { gb: 6,  name: 'Luna',      players: '40–60' },
+    { gb: 8,  name: 'Planeta',   players: '60–90' },
+    { gb: 10, name: 'Estrella',  players: '80–110' },
+    { gb: 12, name: 'Nova',      players: '100–140' },
+    { gb: 14, name: 'Púlsar',    players: '120–170' },
+    { gb: 16, name: 'Nebulosa',  players: '150–200' },
+    { gb: 18, name: 'Galaxia',   players: '180–240' }
+  ];
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hasG = !!window.gsap && !reduced;
+  const money = n => '$' + n.toFixed(2);
+  const price = gb => gb * PRICE_PER_GB;
+  document.documentElement.classList.add('js');
+  $('#ppg').textContent = PRICE_PER_GB;
+
+  // Número que sube con animación (si hay GSAP)
+  function tweenNum(el, to, fmt) {
+    if (!hasG) { el.textContent = fmt(to); return; }
+    const o = { v: parseFloat(el.dataset.cur || 0) };
+    el.dataset.cur = to;
+    gsap.to(o, { v: to, duration: .6, ease: 'power2.out', onUpdate: () => { el.textContent = fmt(o.v); } });
+  }
+
+  /* ---------- Planes ---------- */
+  $('#plans').innerHTML = PLANS.map((p, i) => `
+    <article class="plan rv ${p.tag ? 'hot' : ''}" data-d="${i * 90}" data-gb="${p.gb}">
+      ${p.tag ? `<span class="badge">${p.tag}</span>` : ''}
+      <h3>${p.name}</h3>
+      <p class="gbtag">${p.gb} GB de RAM</p>
+      <p class="price"><span class="pv">${money(price(p.gb))}</span><small>/mes</small></p>
+      <p class="per">${PRICE_PER_GB} USD por GB</p>
+      <ul>
+        <li>Unos ${p.players} jugadores (aprox.)</li>
+        <li>Protección DDoS</li>
+        <li>Almacenamiento NVMe</li>
+        <li>Panel de control y backups</li>
+      </ul>
+      <a class="btn ${p.tag ? 'primary' : 'ghost'}" data-discord>Contratar</a>
+    </article>`).join('');
+
+  // Todos los botones de contratar y contacto llevan al Discord
+  $$('[data-discord]').forEach(a => { a.href = DISCORD; a.target = '_blank'; a.rel = 'noopener'; });
+
+  /* ---------- Revelado al hacer scroll ---------- */
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target; el.classList.add('in'); io.unobserve(el);
+    setTimeout(() => { el.style.transitionDelay = '0ms'; }, 1000);
+    if (el.classList.contains('plan')) tweenNum($('.pv', el), price(+el.dataset.gb), money);
+  }), { threshold: .15 });
+  $$('.rv').forEach(el => {
+    el.style.transitionDelay = (el.dataset.d || 0) + 'ms';
+    if (hasG && el.classList.contains('plan')) { $('.pv', el).textContent = money(0); }
+    io.observe(el);
+  });
+
+  /* ---------- Calculadora ---------- */
+  const range = $('#gbRange');
+  range.addEventListener('input', () => {
+    const gb = +range.value;
+    $('#bGb').textContent = gb;
+    tweenNum($('#bPrice'), price(gb), money);
+  });
+  $('#bPrice').dataset.cur = price(+range.value);
+
+  /* ---------- Barra superior ---------- */
+  const nav = $('#nav');
+  const onScroll = () => nav.classList.toggle('scrolled', scrollY > 20);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  /* ---------- Panel de ejemplo ---------- */
+  const meters = [
+    ['#mRam', '#mRamT', () => .55 + Math.random() * .3,  v => `${(v * 4).toFixed(1)} / 4 GB`],
+    ['#mCpu', '#mCpuT', () => .15 + Math.random() * .35, v => Math.round(v * 100) + '%'],
+    ['#mPl',  '#mPlT',  () => .2 + Math.random() * .5,   v => `${Math.round(v * 40)} / 40`]
+  ];
+  function tick() { meters.forEach(([bar, txt, rnd, f]) => { const v = rnd(); $(bar).style.width = v * 100 + '%'; $(txt).textContent = f(v); }); }
+  tick(); if (!reduced) setInterval(tick, 2200);
+
+  /* ---------- Animación de entrada (GSAP) ---------- */
+  if (hasG) {
+    gsap.from('#hl .line > span', { yPercent: 115, duration: 1, stagger: .14, ease: 'power4.out' });
+    gsap.from('.hero-vis', { opacity: 0, scale: .9, duration: 1.2, delay: .3, ease: 'power3.out' });
+  }
+
+  /* ---------- Fondo: estrellas y nebulosas en Canvas 2D ---------- */
+  const cv = $('#space'), ctx = cv.getContext('2d');
+  let W, H, stars = [], mx = 0, my = 0, tx = 0, ty = 0;
+  const blobs = [
+    { x: .18, y: .22, r: .5,  c: '139,108,255', ph: 0 },
+    { x: .85, y: .3,  r: .42, c: '56,214,255',  ph: 2 },
+    { x: .55, y: .85, r: .55, c: '255,111,208', ph: 4 }
+  ];
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    stars = Array.from({ length: Math.round(W * H / 8000) }, () => ({ x: Math.random() * W, y: Math.random() * H, z: Math.random() * .9 + .1, t: Math.random() * 6.28 }));
+  }
+  function draw(t) {
+    ctx.clearRect(0, 0, W, H);
+    mx += (tx - mx) * .05; my += (ty - my) * .05;
+    blobs.forEach(b => {
+      const x = (b.x + Math.sin(t / 9000 + b.ph) * .07) * W + mx * 26, y = (b.y + Math.cos(t / 11000 + b.ph) * .06) * H + my * 26, r = b.r * Math.max(W, H);
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(${b.c},.2)`); g.addColorStop(1, `rgba(${b.c},0)`);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    });
+    stars.forEach(s => {
+      const y = ((s.y - scrollY * s.z * .25 + my * s.z * 14) % H + H) % H, x = s.x + mx * s.z * 14;
+      ctx.globalAlpha = .35 + .65 * Math.abs(Math.sin(t / 900 + s.t));
+      ctx.fillStyle = '#fff'; ctx.fillRect(x, y, s.z * 2, s.z * 2);
+    });
+    ctx.globalAlpha = 1;
+  }
+  resize(); addEventListener('resize', resize);
+  addEventListener('mousemove', e => { tx = e.clientX / W - .5; ty = e.clientY / H - .5; });
+  if (reduced) draw(0);
+  else (function loop(t) { draw(t); requestAnimationFrame(loop); })(0);
+})();
+
+</script>
+</body>
+</html>
